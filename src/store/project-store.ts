@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { Project } from "@/lib/db/schemas";
-import { ProjectService } from "@/lib/db";
 
 interface ProjectStore {
   // Current project
@@ -16,7 +15,7 @@ interface ProjectStore {
 
   // Database operations
   loadProjects: () => Promise<void>;
-  createProject: (data: { name: string; description?: string }) => Promise<Project>;
+  createProject: (data: { name: string; rootPath: string; description?: string }) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
 
   // Loading states
@@ -30,9 +29,14 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   isLoading: false,
 
   setCurrentProject: async (projectId: string) => {
-    const project = await ProjectService.getById(projectId);
-    if (project) {
-      set({ currentProject: project });
+    try {
+      const response = await fetch(`/api/projects/${projectId}`);
+      if (response.ok) {
+        const { project } = await response.json();
+        set({ currentProject: project });
+      }
+    } catch (error) {
+      console.error("Failed to set current project:", error);
     }
   },
 
@@ -61,11 +65,15 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
         state.currentProject?.id === id ? null : state.currentProject,
     })),
 
-  // Database operations
+  // Database operations via API
   loadProjects: async () => {
     set({ isLoading: true });
     try {
-      const projects = await ProjectService.getAll();
+      const response = await fetch("/api/projects");
+      if (!response.ok) {
+        throw new Error("Failed to fetch projects");
+      }
+      const { projects } = await response.json();
       set({ projects, isLoading: false });
     } catch (error) {
       console.error("Failed to load projects:", error);
@@ -77,7 +85,17 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   createProject: async (data) => {
     set({ isLoading: true });
     try {
-      const project = await ProjectService.create(data);
+      const response = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to create project");
+      }
+      
+      const { project } = await response.json();
       set((state) => ({
         projects: [...state.projects, project],
         isLoading: false,
@@ -93,7 +111,14 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   deleteProject: async (id) => {
     set({ isLoading: true });
     try {
-      await ProjectService.delete(id);
+      const response = await fetch(`/api/projects?id=${id}`, {
+        method: "DELETE",
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to delete project");
+      }
+      
       set((state) => ({
         projects: state.projects.filter((p) => p.id !== id),
         currentProject: state.currentProject?.id === id ? null : state.currentProject,

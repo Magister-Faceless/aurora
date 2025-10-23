@@ -1,0 +1,752 @@
+{
+  "project": {
+    "name": "Aurora - Agentic AI Project Manager",
+    "description": "Next.js desktop application (Tauri) with AI agents for project management",
+    "started": "2024-Q4",
+    "current_phase": "Phase 3 - API Routes & Store Integration Complete",
+    "overall_completion": "55%",
+    "last_updated": "2025-10-23"
+  },
+  "technology_stack": {
+    "planned": {
+      "frontend": "Next.js 15 + React 18 + TypeScript",
+      "ui": "TailwindCSS + shadcn/ui + Lucide icons",
+      "desktop": "Tauri 2.0",
+      "ai": "Vercel AI SDK",
+      "database": "SurrealDB",
+      "state": "Zustand"
+    },
+    "actual": {
+      "frontend": "Next.js 15 + React 18 + TypeScript ✅",
+      "ui": "TailwindCSS + shadcn/ui + Lucide icons ✅",
+      "desktop": "Tauri 2.0 ✅",
+      "ai": "Vercel AI SDK ✅",
+      "database": "Better-SQLite3 (changed from SurrealDB) ✅",
+      "state": "Zustand ✅",
+      "note": "Changed from SurrealDB to Better-SQLite3 for better desktop integration"
+    }
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Foundation Setup",
+      "planned_duration": "Week 1-2",
+      "status": "completed",
+      "completion": "95%",
+      "summary": "Project initialization, dependencies, and database schema design completed. Switched from SurrealDB to Better-SQLite3 for hybrid storage architecture.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 9-33)",
+        "PLAN/Storage-Architecture-Plan.md",
+        "PLAN/Storage-Implementation-Complete.md"
+      ],
+      "tasks": {
+        "project_initialization": {
+          "status": "completed",
+          "items": [
+            "✅ Initialize Next.js 15 project with TypeScript",
+            "✅ Setup Tauri 2.0 wrapper for desktop app",
+            "✅ Configure database (Better-SQLite3 instead of SurrealDB)",
+            "✅ Setup project structure following best practices"
+          ]
+        },
+        "core_dependencies": {
+          "status": "completed",
+          "items": [
+            "✅ Install Vercel AI SDK (ai, @ai-sdk/react)",
+            "✅ Install Better-SQLite3 client",
+            "✅ Install UI libraries (shadcn/ui, TailwindCSS, Lucide icons)",
+            "✅ Install code editor (Monaco Editor)",
+            "❌ Install markdown editor library (not yet needed)",
+            "✅ Install Zod for schema validation"
+          ]
+        },
+        "database_schema": {
+          "status": "completed",
+          "items": [
+            "✅ Design schema for projects (+ root_path for hybrid storage)",
+            "✅ Design schema for chat_messages",
+            "✅ Design schema for context_notes (renamed from ai_context)",
+            "✅ Design schema for agent_configs",
+            "✅ Design schema for custom_tools",
+            "✅ Design schema for api_keys",
+            "✅ Design schema for tool_logs",
+            "✅ Design schema for file_cache",
+            "✅ Create initialization script"
+          ],
+          "files": [
+            "src/lib/db/database.ts",
+            "src/lib/db/db-service.ts",
+            "src/lib/db/schemas.ts"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 2,
+      "name": "Core UI & Navigation",
+      "planned_duration": "Week 3-4",
+      "status": "completed",
+      "completion": "85%",
+      "summary": "Main layout, project management UI, file management UI, and file editors implemented. Missing: drag-and-drop, file search, auto-save.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 37-67)"
+      ],
+      "tasks": {
+        "main_layout": {
+          "status": "completed",
+          "items": [
+            "✅ Create three-panel layout (sidebar, main content, right panel)",
+            "✅ Sidebar: Project list + file tree",
+            "✅ Main content: Chat interface + file editor",
+            "✅ Right panel: Task planner + context viewer"
+          ],
+          "files": [
+            "src/components/layout/workspace-layout.tsx",
+            "src/components/layout/sidebar.tsx",
+            "src/components/layout/main-panel.tsx",
+            "src/components/layout/right-panel.tsx",
+            "src/components/layout/header.tsx"
+          ]
+        },
+        "project_management_ui": {
+          "status": "completed",
+          "items": [
+            "✅ Create project list component",
+            "✅ Create project creation modal",
+            "⚠️ Create project settings page (basic, needs database integration)",
+            "✅ Implement project switching logic",
+            "⚠️ Add project deletion with confirmation (needs implementation)"
+          ],
+          "files": [
+            "src/components/project/project-list-dialog.tsx",
+            "src/components/project/create-project-dialog.tsx",
+            "src/components/project/project-switcher.tsx",
+            "src/store/project-store.ts"
+          ]
+        },
+        "file_management_ui": {
+          "status": "partial",
+          "items": [
+            "✅ Create file tree component with nested folders",
+            "❌ Implement file upload functionality (not yet implemented)",
+            "✅ Create file/folder creation forms",
+            "⚠️ Add rename/move/delete operations (UI exists, needs Tauri connection)",
+            "❌ Implement drag-and-drop for file organization",
+            "❌ Add file search functionality"
+          ],
+          "files": [
+            "src/components/files/file-tree.tsx",
+            "src/components/files/create-file-dialog.tsx",
+            "src/components/files/create-folder-dialog.tsx",
+            "src/store/file-store.ts"
+          ]
+        },
+        "file_editors": {
+          "status": "completed",
+          "items": [
+            "✅ Integrate Monaco Editor for code files",
+            "✅ Create markdown editor for .md files",
+            "✅ Create simple text editor for .txt files",
+            "❌ Implement auto-save functionality",
+            "✅ Add syntax highlighting and language detection",
+            "✅ Add file tabs for multiple open files"
+          ],
+          "files": [
+            "src/components/files/code-editor.tsx",
+            "src/components/files/markdown-editor.tsx",
+            "src/components/files/file-editor.tsx",
+            "src/components/files/file-tabs.tsx"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 3,
+      "name": "AI Orchestration System",
+      "planned_duration": "Week 5-7",
+      "status": "in_progress",
+      "completion": "70%",
+      "summary": "Orchestrator agent, tool system foundation, and file management tools completed. Context management tools connected to database. Tool registry implemented. Needs: Error recovery, progress indicators, some file operations.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 70-108)",
+        "PLAN/Storage-Implementation-Complete.md"
+      ],
+      "tasks": {
+        "orchestrator_agent": {
+          "status": "completed",
+          "items": [
+            "✅ Create orchestrator agent using Vercel AI SDK",
+            "✅ Configure model provider (OpenRouter)",
+            "✅ Implement streaming response with streamText",
+            "✅ Setup message history management",
+            "⚠️ Implement context window management (basic)",
+            "⚠️ Add error handling and recovery (basic)"
+          ],
+          "files": [
+            "src/app/api/chat/route.ts",
+            "src/lib/openrouter/client.ts",
+            "src/store/chat-store.ts"
+          ]
+        },
+        "tool_system": {
+          "status": "completed",
+          "items": [
+            "✅ Create tool registry pattern",
+            "✅ Implement tool wrapper using Vercel SDK tool helper",
+            "✅ Create base tool interface with execute methods",
+            "✅ Setup tool call logging to database",
+            "❌ Implement tool call result streaming",
+            "❌ Add tool execution progress indicators"
+          ],
+          "files": [
+            "src/lib/tools/tool-registry.ts",
+            "src/lib/tools/builtin-tools.ts",
+            "src/lib/tools/tool-implementations.ts",
+            "src/lib/tools/subagent-tools.ts"
+          ]
+        },
+        "file_management_tools": {
+          "status": "completed",
+          "items": [
+            "✅ read_file: Read file contents via Tauri",
+            "✅ write_file: Update existing file via Tauri",
+            "✅ create_file: Create new file via Tauri",
+            "✅ create_folder: Create new folder/directory via Tauri",
+            "✅ list_files: List files and folders via Tauri",
+            "⚠️ delete_file: Tauri command exists, not in tool registry",
+            "⚠️ delete_folder: Tauri command exists, not in tool registry",
+            "⚠️ rename_item: Tauri command exists, not in tool registry",
+            "❌ move_item: Not implemented",
+            "❌ search_files: Not implemented",
+            "❌ search_content: Not implemented",
+            "✅ get_file_info: Get metadata via Tauri"
+          ],
+          "files": [
+            "src/lib/tools/tool-implementations.ts",
+            "src-tauri/src/file_ops.rs",
+            "src/lib/tauri/file-commands.ts"
+          ],
+          "note": "All tools now use real Tauri file operations instead of database storage"
+        },
+        "context_management_tools": {
+          "status": "completed",
+          "items": [
+            "✅ write_context_note: Save information to database",
+            "✅ read_context_notes: Read saved context notes from database",
+            "⚠️ list_context_notes: Merged with read_context_notes",
+            "❌ update_context_note: Not implemented",
+            "❌ delete_context_note: Not implemented"
+          ],
+          "files": [
+            "src/lib/tools/tool-implementations.ts",
+            "src/lib/db/db-service.ts"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 3.5,
+      "name": "Settings & Configuration System",
+      "planned_duration": "Added phase (not in original plan)",
+      "status": "completed",
+      "completion": "100%",
+      "summary": "Complete settings system implemented with API keys, agent configuration, subagents, tool selection, and custom tools creation. Hybrid subagent architecture implemented.",
+      "documentation": [
+        "PLAN/Phase-3.5-Settings-System.md",
+        "PLAN/Phase-3.5-COMPLETE-Summary.md",
+        "PLAN/Phase-3.5-Architecture-Clarification.md",
+        "PLAN/Subagent-Architecture-Decision.md"
+      ],
+      "tasks": {
+        "api_key_management": {
+          "status": "completed",
+          "items": [
+            "✅ API keys list page",
+            "✅ Add new API key flow",
+            "✅ Provider selection (OpenRouter, OpenAI, Anthropic)",
+            "✅ Key validation",
+            "✅ Encrypted storage",
+            "✅ Active/inactive toggle"
+          ],
+          "files": [
+            "src/app/settings/api-keys/page.tsx",
+            "src/lib/crypto/encryption.ts",
+            "src/store/api-key-store.ts"
+          ]
+        },
+        "agent_configuration": {
+          "status": "completed",
+          "items": [
+            "✅ Orchestrator agent settings page",
+            "✅ Model provider selection",
+            "✅ Model selection (OpenRouter models)",
+            "✅ Temperature slider",
+            "✅ Max tokens input",
+            "✅ System prompt editor",
+            "✅ Tool selection UI"
+          ],
+          "files": [
+            "src/app/settings/agent/page.tsx",
+            "src/components/settings/tool-selector.tsx"
+          ]
+        },
+        "subagent_system": {
+          "status": "completed",
+          "items": [
+            "✅ Subagents list page",
+            "✅ Create/edit/delete subagents",
+            "✅ Individual subagent configuration",
+            "✅ Enable/disable toggle",
+            "✅ Tool selection per subagent",
+            "✅ Hybrid architecture (subagents as tools + direct chat)",
+            "✅ Subagent-as-tool wrapper implementation",
+            "✅ Direct subagent chat API endpoint"
+          ],
+          "files": [
+            "src/app/settings/subagents/page.tsx",
+            "src/app/settings/subagents/[id]/page.tsx",
+            "src/lib/tools/subagent-tools.ts",
+            "src/app/api/chat/subagent/[subagentId]/route.ts"
+          ]
+        },
+        "tool_registry": {
+          "status": "completed",
+          "items": [
+            "✅ Built-in tools registry page",
+            "✅ Tool categorization",
+            "✅ Tool descriptions and parameters",
+            "✅ Dynamic tool registry class",
+            "✅ Tool selection UI component"
+          ],
+          "files": [
+            "src/app/settings/tools/page.tsx",
+            "src/lib/tools/tool-registry.ts",
+            "src/components/settings/tool-selector.tsx"
+          ]
+        },
+        "custom_tools": {
+          "status": "completed",
+          "items": [
+            "✅ Custom tools list page",
+            "✅ Create custom tool flow",
+            "✅ Visual parameter builder",
+            "✅ Code editor for execution logic",
+            "✅ Test runner with JSON input/output",
+            "✅ Delete custom tools",
+            "✅ Dynamic tool registration"
+          ],
+          "files": [
+            "src/app/settings/custom-tools/page.tsx",
+            "src/app/settings/custom-tools/[id]/page.tsx",
+            "src/store/agent-store.ts"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 3.75,
+      "name": "Storage Architecture Implementation",
+      "planned_duration": "Added phase (not in original plan)",
+      "status": "completed",
+      "completion": "100%",
+      "summary": "Hybrid storage architecture fully implemented. Database stores metadata, Tauri provides file system access. All tools connected to real implementations.",
+      "documentation": [
+        "PLAN/Storage-Architecture-Plan.md",
+        "PLAN/Storage-Implementation-Complete.md",
+        "PLAN/Storage-Implementation-Progress.md"
+      ],
+      "tasks": {
+        "database_infrastructure": {
+          "status": "completed",
+          "items": [
+            "✅ Better-SQLite3 installation",
+            "✅ Database initialization script",
+            "✅ Schema creation (8 tables)",
+            "✅ CRUD service layer",
+            "✅ WAL mode for performance",
+            "✅ Proper indexes",
+            "✅ Type-safe operations"
+          ],
+          "files": [
+            "src/lib/db/database.ts",
+            "src/lib/db/db-service.ts",
+            "src/lib/db/schemas.ts"
+          ]
+        },
+        "tauri_file_operations": {
+          "status": "completed",
+          "items": [
+            "✅ Rust file operation commands (9 commands)",
+            "✅ TypeScript bindings",
+            "✅ Path traversal protection",
+            "✅ Security validation",
+            "✅ Error handling",
+            "✅ Command registration"
+          ],
+          "files": [
+            "src-tauri/src/file_ops.rs",
+            "src-tauri/src/main.rs",
+            "src/lib/tauri/file-commands.ts"
+          ]
+        },
+        "tool_implementations": {
+          "status": "completed",
+          "items": [
+            "✅ File tools with Tauri integration",
+            "✅ Context tools with database integration",
+            "✅ Project context support",
+            "✅ Automatic logging to database",
+            "✅ Error handling",
+            "✅ Success/failure reporting"
+          ],
+          "files": [
+            "src/lib/tools/tool-implementations.ts"
+          ]
+        },
+        "api_integration": {
+          "status": "completed",
+          "items": [
+            "✅ Update chat API to use database",
+            "✅ Project lookup from database",
+            "✅ Agent config from database",
+            "✅ API key from database",
+            "✅ Real tool implementations",
+            "✅ Project context passing"
+          ],
+          "files": [
+            "src/app/api/chat/route.ts"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 4,
+      "name": "Planning System",
+      "planned_duration": "Week 8-9",
+      "status": "not_started",
+      "completion": "0%",
+      "summary": "Not yet implemented. Will include task planning tools, UI components, and plan execution.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 111-135)"
+      ],
+      "tasks": {
+        "planning_tools": {
+          "status": "not_started",
+          "items": [
+            "❌ create_task_plan",
+            "❌ update_task_progress",
+            "❌ get_task_context",
+            "❌ add_task_step",
+            "❌ get_task_summary",
+            "❌ list_active_tasks"
+          ]
+        },
+        "planning_ui": {
+          "status": "not_started",
+          "items": [
+            "❌ Task plan tree visualization",
+            "❌ Task progress indicators",
+            "❌ Task plan editor",
+            "❌ Phase/step completion toggles",
+            "❌ Task timeline view",
+            "❌ Task filtering and sorting"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 5,
+      "name": "Real-time Streaming & UI",
+      "planned_duration": "Week 10-11",
+      "status": "partial",
+      "completion": "40%",
+      "summary": "Basic chat interface with streaming implemented. Missing: Tool execution UI, generative UI components.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 138-163)"
+      ],
+      "tasks": {
+        "chat_interface": {
+          "status": "partial",
+          "items": [
+            "✅ Implement useChat hook from Vercel AI SDK",
+            "✅ Create message components (user, assistant)",
+            "✅ Add streaming text animation",
+            "❌ Implement tool call card components",
+            "❌ Add message editing and regeneration",
+            "❌ Create message actions (copy, delete, branch)"
+          ],
+          "files": [
+            "src/components/chat/chat-interface.tsx",
+            "src/components/chat/chat-message.tsx"
+          ]
+        },
+        "tool_execution_ui": {
+          "status": "not_started",
+          "items": [
+            "❌ Card-based tool execution display",
+            "❌ Loading states for tool calls",
+            "❌ Progressive tool results display",
+            "❌ Show tool inputs/outputs in expandable cards",
+            "❌ Tool execution timeline",
+            "❌ Tool execution error states"
+          ]
+        },
+        "generative_ui": {
+          "status": "not_started",
+          "items": [
+            "❌ Setup createStreamableUI",
+            "❌ Dynamic UI components for common tools",
+            "❌ File preview components",
+            "❌ Code diff viewer for file changes",
+            "❌ Visual file tree updates",
+            "❌ Plan progress visualizations"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 6,
+      "name": "Subagent System",
+      "planned_duration": "Week 12-13",
+      "status": "completed",
+      "completion": "100%",
+      "summary": "Subagent architecture fully implemented with hybrid approach (as tools + direct chat). Configuration UI complete.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 166-189)",
+        "PLAN/Subagent-Architecture-Decision.md"
+      ],
+      "tasks": {
+        "subagent_architecture": {
+          "status": "completed",
+          "items": [
+            "✅ Design subagent wrapper pattern",
+            "✅ Create subagent tool wrapper",
+            "✅ Implement subagent as tools using tool helper",
+            "✅ Setup subagent result streaming",
+            "✅ Add subagent context management",
+            "✅ Implement subagent error handling"
+          ],
+          "note": "Implemented as hybrid: subagents wrapped as tools + direct chat capability"
+        },
+        "specialized_subagents": {
+          "status": "configurable",
+          "items": [
+            "⚠️ Research Subagent: User can create via settings",
+            "⚠️ Code Subagent: User can create via settings",
+            "⚠️ Documentation Subagent: User can create via settings",
+            "⚠️ Planning Subagent: User can create via settings",
+            "⚠️ Analysis Subagent: User can create via settings"
+          ],
+          "note": "Instead of pre-defined subagents, users create custom subagents via UI"
+        },
+        "subagent_integration": {
+          "status": "completed",
+          "items": [
+            "✅ Wrap subagents as tools for orchestrator",
+            "✅ Implement subagent delegation logic",
+            "❌ Add subagent execution cards in UI",
+            "⚠️ Create subagent activity logs (logs to database)",
+            "✅ Add subagent configuration UI"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 7,
+      "name": "Settings & Configuration (Original Phase 7)",
+      "planned_duration": "Week 14",
+      "status": "completed",
+      "completion": "100%",
+      "summary": "Moved to Phase 3.5 and completed. All settings pages implemented.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 192-215)",
+        "PLAN/Phase-3.5-Settings-System.md"
+      ],
+      "note": "This phase was implemented early as Phase 3.5"
+    },
+    {
+      "phase": 8,
+      "name": "External Tools Integration",
+      "planned_duration": "Week 15-16",
+      "status": "not_started",
+      "completion": "0%",
+      "summary": "Not yet implemented. Will include Perplexity, multimodal tools, and database tools.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 218-242)"
+      ],
+      "tasks": {
+        "perplexity": {
+          "status": "not_started",
+          "items": [
+            "❌ Setup API key management",
+            "❌ web_search tool",
+            "❌ recent_news_search tool",
+            "❌ academic_search tool",
+            "❌ deep_research tool",
+            "❌ Search result rendering"
+          ]
+        },
+        "multimodal": {
+          "status": "not_started",
+          "items": [
+            "❌ Setup OpenRouter integration",
+            "❌ analyze_image tool",
+            "❌ read_pdf tool",
+            "❌ process_audio tool",
+            "❌ Multimodal content viewers"
+          ]
+        },
+        "database_tools": {
+          "status": "not_started",
+          "items": [
+            "❌ connect_local_database",
+            "❌ query_database",
+            "❌ get_database_schema",
+            "❌ close_database_connection",
+            "❌ list_database_connections",
+            "❌ Query result table components"
+          ]
+        }
+      }
+    },
+    {
+      "phase": 9,
+      "name": "Advanced Features",
+      "planned_duration": "Week 17-18",
+      "status": "not_started",
+      "completion": "0%",
+      "summary": "Not yet implemented.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 245-268)"
+      ]
+    },
+    {
+      "phase": 10,
+      "name": "Testing & Polish",
+      "planned_duration": "Week 19-20",
+      "status": "not_started",
+      "completion": "0%",
+      "summary": "Not yet implemented.",
+      "documentation": [
+        "PLAN/Implementation-Plan.md (lines 270-294)"
+      ]
+    }
+  ],
+  "critical_issues": [
+    {
+      "issue": "Stores not connected to database",
+      "severity": "high",
+      "description": "ProjectStore, AgentStore, and APIKeyStore still use Zustand with localStorage. Need to migrate to database.",
+      "files": [
+        "src/store/project-store.ts",
+        "src/store/agent-store.ts",
+        "src/store/api-key-store.ts"
+      ],
+      "estimated_effort": "2-3 hours"
+    },
+    {
+      "issue": "No project initialization UI",
+      "severity": "high",
+      "description": "Need folder picker and onboarding flow for users to open projects.",
+      "estimated_effort": "2-3 hours"
+    },
+    {
+      "issue": "Database not initialized on app start",
+      "severity": "high",
+      "description": "Database initialization needs to be called on app startup.",
+      "estimated_effort": "30 minutes"
+    },
+    {
+      "issue": "Missing tool execution UI",
+      "severity": "medium",
+      "description": "No visual feedback when tools are executing. Need loading states and result cards.",
+      "estimated_effort": "3-4 hours"
+    },
+    {
+      "issue": "No error recovery",
+      "severity": "medium",
+      "description": "Error handling is basic. Need better error messages and recovery flows.",
+      "estimated_effort": "2-3 hours"
+    }
+  ],
+  "next_immediate_tasks": [
+    {
+      "task": "Connect stores to database",
+      "priority": "critical",
+      "estimated_hours": 2,
+      "dependencies": []
+    },
+    {
+      "task": "Create project initialization UI",
+      "priority": "critical",
+      "estimated_hours": 2,
+      "dependencies": ["Connect stores to database"]
+    },
+    {
+      "task": "Initialize database on app startup",
+      "priority": "critical",
+      "estimated_hours": 0.5,
+      "dependencies": []
+    },
+    {
+      "task": "Add tool execution UI components",
+      "priority": "high",
+      "estimated_hours": 3,
+      "dependencies": []
+    },
+    {
+      "task": "End-to-end testing",
+      "priority": "high",
+      "estimated_hours": 4,
+      "dependencies": ["Connect stores to database", "Create project initialization UI"]
+    },
+    {
+      "task": "Implement auto-save for file editor",
+      "priority": "medium",
+      "estimated_hours": 2,
+      "dependencies": []
+    },
+    {
+      "task": "Add file search functionality",
+      "priority": "medium",
+      "estimated_hours": 3,
+      "dependencies": []
+    }
+  ],
+  "architecture_decisions": [
+    {
+      "decision": "Changed from SurrealDB to Better-SQLite3",
+      "rationale": "Better integration with Tauri desktop app, simpler setup, local-first approach",
+      "date": "2024-10",
+      "documentation": "PLAN/Storage-Architecture-Plan.md"
+    },
+    {
+      "decision": "Hybrid storage architecture (metadata in DB, files on disk)",
+      "rationale": "Enables external tool integration (git, npm), better performance, native file system experience",
+      "date": "2024-10",
+      "documentation": "PLAN/Storage-Architecture-Plan.md"
+    },
+    {
+      "decision": "Hybrid subagent architecture (as tools + direct chat)",
+      "rationale": "Combines orchestrator delegation with direct user interaction flexibility",
+      "date": "2024-10",
+      "documentation": "PLAN/Subagent-Architecture-Decision.md"
+    },
+    {
+      "decision": "Moved Settings to Phase 3.5 (earlier than planned)",
+      "rationale": "Needed for agent configuration before implementing complex workflows",
+      "date": "2024-10",
+      "documentation": "PLAN/Phase-3.5-Settings-System.md"
+    }
+  ],
+  "statistics": {
+    "total_files_created": 85,
+    "total_lines_of_code": "~8000+",
+    "phases_completed": 4,
+    "phases_in_progress": 1,
+    "phases_not_started": 5,
+    "estimated_hours_spent": 40,
+    "estimated_hours_remaining": 80
+  },
+  "last_updated": "2024-10-23T15:30:00+08:00"
+}

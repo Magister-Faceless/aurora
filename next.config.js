@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export',
+  // Remove 'output: export' to enable API routes
   images: {
     unoptimized: true,
   },
@@ -8,8 +8,6 @@ const nextConfig = {
   poweredByHeader: false,
   // Enable React strict mode
   reactStrictMode: true,
-  // Tauri expects static export
-  distDir: 'out',
   // Exclude better-sqlite3 from client bundle
   webpack: (config, { isServer }) => {
     if (!isServer) {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Settings, Moon, Sun } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
@@ -40,13 +41,15 @@ export function Header() {
           )}
         </Button>
         
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Settings"
-        >
-          <Settings className="h-4 w-4" />
-        </Button>
+        <Link href="/settings">
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Settings"
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+        </Link>
       </div>
     </header>
   );

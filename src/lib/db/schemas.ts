@@ -7,6 +7,7 @@ import { z } from "zod";
 export const ProjectSchema = z.object({
   id: z.string(),
   name: z.string().min(1, "Project name is required"),
+  root_path: z.string(), // Path to actual project files on disk
   description: z.string().optional(),
   created_at: z.string().or(z.date()),
   updated_at: z.string().or(z.date()),
@@ -82,6 +83,93 @@ export const FolderSchema = z.object({
 export type Folder = z.infer<typeof FolderSchema>;
 
 // ============================================
+// AGENT CONFIGURATION SCHEMAS
+// ============================================
+
+export const AgentTypeEnum = z.enum(["orchestrator", "subagent"]);
+export type AgentType = z.infer<typeof AgentTypeEnum>;
+
+export const AgentConfigSchema = z.object({
+  id: z.string(),
+  project_id: z.string(),
+  name: z.string().min(1, "Agent name is required"),
+  type: AgentTypeEnum,
+  provider: z.string().default("openrouter"),
+  model: z.string(),
+  settings: z.object({
+    temperature: z.number().min(0).max(2).default(0.7),
+    max_tokens: z.number().optional(),
+    top_p: z.number().min(0).max(1).optional(),
+    system_prompt: z.string().optional(),
+  }),
+  selected_tools: z.array(z.string()).default([]),
+  created_at: z.string().or(z.date()),
+  updated_at: z.string().or(z.date()),
+});
+
+export type AgentConfig = z.infer<typeof AgentConfigSchema>;
+
+// ============================================
+// CUSTOM TOOL SCHEMAS
+// ============================================
+
+export const CustomToolSchema = z.object({
+  id: z.string(),
+  project_id: z.string(),
+  name: z.string().min(1, "Tool name is required"),
+  description: z.string(),
+  input_schema: z.record(z.any()), // JSON representation of Zod schema
+  execution_code: z.string(),
+  created_at: z.string().or(z.date()),
+  updated_at: z.string().or(z.date()),
+});
+
+export type CustomTool = z.infer<typeof CustomToolSchema>;
+
+// ============================================
+// TOOL REGISTRY SCHEMAS
+// ============================================
+
+export const ToolCategoryEnum = z.enum([
+  "file_management",
+  "context",
+  "search",
+  "external",
+  "custom",
+]);
+
+export type ToolCategory = z.infer<typeof ToolCategoryEnum>;
+
+export const ToolRegistrySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  category: ToolCategoryEnum,
+  input_schema: z.record(z.any()),
+  is_builtin: z.boolean().default(true),
+});
+
+export type ToolRegistry = z.infer<typeof ToolRegistrySchema>;
+
+// ============================================
+// API KEYS SCHEMAS
+// ============================================
+
+export const APIKeySchema = z.object({
+  id: z.string(),
+  project_id: z.string(),
+  provider: z.string(), // "openrouter", "openai", "anthropic", etc.
+  key_name: z.string(), // User-friendly name
+  encrypted_key: z.string(), // Encrypted API key
+  is_active: z.boolean().default(true),
+  last_validated: z.string().or(z.date()).nullable(),
+  created_at: z.string().or(z.date()),
+  updated_at: z.string().or(z.date()),
+});
+
+export type APIKey = z.infer<typeof APIKeySchema>;
+
+// ============================================
 // CHAT MESSAGE SCHEMAS
 // ============================================
 
@@ -94,9 +182,11 @@ export const ChatMessageSchema = z.object({
   project_id: z.string(),
   role: MessageRoleEnum,
   content: z.string(),
+  timestamp: z.string().or(z.date()),
+  created_at: z.string().or(z.date()).optional(),
+  metadata: z.record(z.any()).optional(), // For tool calls, timestamps, etc.
   parts: z.array(z.any()).optional(),
   tool_calls: z.array(z.any()).optional(),
-  timestamp: z.string().or(z.date()),
 });
 
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;

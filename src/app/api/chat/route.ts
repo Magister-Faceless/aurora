@@ -1,17 +1,45 @@
-import { openai } from "@ai-sdk/openai";
-import { streamText, tool } from "ai";
-import { z } from "zod";
+import { streamText } from "ai";
+import { createOpenRouterProvider } from "@/lib/openrouter/client";
+import { ToolRegistry } from "@/lib/tools/tool-registry";
+import { dbService } from "@/lib/db/db-service";
+import { getAllToolsForProject } from "@/lib/tools/tool-implementations";
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
-  const { messages } = await req.json();
+  try {
+    const { messages, projectId } = await req.json();
 
-  const result = streamText({
-    model: openai("gpt-4o"),
-    messages,
-    system: `You are Aurora, an intelligent AI project management assistant.
+    if (!projectId) {
+      return new Response(
+        JSON.stringify({ error: "Project ID is required" }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get project from database
+    const project = await dbService.getProject(projectId);
+    if (!project) {
+      return new Response(
+        JSON.stringify({ error: "Project not found" }),
+        { status: 404, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get orchestrator agent configuration from database
+    const agentConfigs = await dbService.getAgentConfigs(projectId);
+    const orchestratorConfig = agentConfigs.find((c) => c.type === "orchestrator") || {
+      id: "agent_main",
+      project_id: projectId || "default",
+      name: "Main Orchestrator",
+      type: "orchestrator" as const,
+      provider: "openrouter",
+      model: "anthropic/claude-3.5-sonnet",
+      settings: {
+        temperature: 0.7,
+        max_tokens: 4000,
+        system_prompt: `You are Aurora, an intelligent AI project management assistant.
 You help users manage their projects by:
 - Creating and editing files
 - Organizing project structure
@@ -20,101 +48,66 @@ You help users manage their projects by:
 - Answering questions about the project
 
 You have access to tools to interact with the project files and structure.
+You can also delegate specialized tasks to subagents when needed.
 Be helpful, concise, and proactive in suggesting improvements.`,
-    tools: {
-      // File Management Tools
-      read_file: tool({
-        description: "Read the contents of a file in the project",
-        parameters: z.object({
-          file_id: z.string().describe("The ID of the file to read"),
-        }),
-        execute: async ({ file_id }) => {
-          // TODO: Implement file reading from database
-          return {
-            success: false,
-            message: "File reading not yet implemented",
-          };
-        },
-      }),
+      },
+      selected_tools: [
+        "read_file",
+        "write_file",
+        "create_file",
+        "list_files",
+        "write_context_note",
+        "read_context_notes",
+      ],
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
 
-      write_file: tool({
-        description: "Write or update the contents of a file",
-        parameters: z.object({
-          file_id: z.string().describe("The ID of the file to write"),
-          content: z.string().describe("The new content for the file"),
-        }),
-        execute: async ({ file_id, content }) => {
-          // TODO: Implement file writing to database
-          return {
-            success: false,
-            message: "File writing not yet implemented",
-          };
-        },
-      }),
+    // Get API key from database or environment
+    const apiKeys = await dbService.getAPIKeys(projectId);
+    const openrouterKey = apiKeys.find((k) => k.provider === "openrouter");
+    const apiKey = openrouterKey?.encrypted_key || process.env.OPENROUTER_API_KEY || "";
 
-      create_file: tool({
-        description: "Create a new file in the project",
-        parameters: z.object({
-          name: z.string().describe("The name of the file including extension"),
-          content: z.string().describe("The initial content of the file"),
-          path: z.string().describe("The path where the file should be created"),
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({
+          error: "OpenRouter API key not configured",
         }),
-        execute: async ({ name, content, path }) => {
-          // TODO: Implement file creation
-          return {
-            success: false,
-            message: "File creation not yet implemented",
-          };
-        },
-      }),
+        {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    }
 
-      list_files: tool({
-        description: "List all files and folders in the project",
-        parameters: z.object({
-          project_id: z.string().describe("The ID of the project"),
-        }),
-        execute: async ({ project_id }) => {
-          // TODO: Implement file listing
-          return {
-            success: false,
-            message: "File listing not yet implemented",
-          };
-        },
-      }),
+    // Get real tools for this project
+    const tools = getAllToolsForProject(projectId, project.root_path);
 
-      // Context Management Tools
-      write_context_note: tool({
-        description: "Save important information to working memory for later reference",
-        parameters: z.object({
-          title: z.string().describe("A descriptive title for the note"),
-          content: z.string().describe("The content to remember"),
-          tags: z.array(z.string()).optional().describe("Optional tags for categorization"),
-        }),
-        execute: async ({ title, content, tags }) => {
-          // TODO: Implement context note saving
-          return {
-            success: false,
-            message: "Context notes not yet implemented",
-          };
-        },
-      }),
+    // Create model provider
+    const model = createOpenRouterProvider(apiKey, orchestratorConfig.model);
 
-      read_context_notes: tool({
-        description: "Read saved context notes",
-        parameters: z.object({
-          query: z.string().optional().describe("Optional search query to filter notes"),
-        }),
-        execute: async ({ query }) => {
-          // TODO: Implement context note reading
-          return {
-            success: false,
-            message: "Context notes not yet implemented",
-          };
-        },
-      }),
-    },
-    maxSteps: 10, // Allow multi-step tool execution
-  });
+    const result = streamText({
+      model,
+      system: orchestratorConfig.settings.system_prompt,
+      messages,
+      tools,
+      maxSteps: 10,
+      temperature: orchestratorConfig.settings.temperature,
+      maxTokens: orchestratorConfig.settings.max_tokens,
+    });
 
-  return result.toDataStreamResponse();
+    return result.toDataStreamResponse();
+  } catch (error) {
+    console.error("Chat API error:", error);
+    return new Response(
+      JSON.stringify({
+        error: "Failed to process chat request",
+        details: error instanceof Error ? error.message : "Unknown error",
+      }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
 }
