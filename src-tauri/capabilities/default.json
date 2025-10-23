@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Default permissions for Aurora",
+  "platforms": ["windows", "macOS", "linux"],
+  "permissions": [
+    "core:default",
+    "core:webview:allow-internal-toggle-devtools",
+    "fs:default",
+    "shell:default"
+  ]
+}
